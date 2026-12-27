@@ -1,0 +1,15 @@
+# RTGP-ChinaTerrain（RTGP-中国地形 / RTGP-CT）
+
+把**中国地貌原型**做成 [RTGP-SkyRailway](https://github.com/bugedeyanzi/RTGP-SkyRailway) 的扩展群系：
+横断岭谷、川中丘陵、喀斯特峰林、黄土高原、沙丘、雅丹、丹霞……（编号表 T01–T16 见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)）。
+
+- Minecraft 1.12.2 · Forge · Outlands / Cleanroom
+- 依赖：RTGP-SkyRailway（`rtg`）
+- 新群系只在装了 **REID**（Roughly Enough IDs，modid `jeid`）时注册（群系 id 可以 >255）
+
+## 状态
+规划 / 起步阶段，见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)。
+
+## 许可证
+**RTGP-ChinaTerrain License 1.1（RTGPCT-1.1）** —— GPL-3.0 骨架 + Section 2a Excluded Parties。
+详见 [LICENSE.txt](LICENSE.txt)。
