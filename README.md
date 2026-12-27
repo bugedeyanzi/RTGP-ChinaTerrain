@@ -5,10 +5,16 @@
 
 - Minecraft 1.12.2 · Forge · Outlands / Cleanroom
 - 依赖：RTGP-SkyRailway（`rtg`）
-- 新群系只在装了 **REID**（Roughly Enough IDs，modid `jeid`）时注册（群系 id 可以 >255）
+- 群系 id 超过 255 时需要 **REID**（Roughly Enough IDs，modid `jeid`）
+
+## 群系
+
+| 编号 | 群系 | 注册名 |
+|---|---|---|
+| T01 | 横断山脉 | `minecraft:hengduan_mountains` |
 
 ## 状态
-规划 / 起步阶段，见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)。
+0.1.0：T01 横断山脉。见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)。
 
 ## 许可证
 **RTGP-ChinaTerrain License 1.1（RTGPCT-1.1）** —— GPL-3.0 骨架 + Section 2a Excluded Parties。

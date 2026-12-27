@@ -3,7 +3,7 @@
 RTGP-ChinaTerrain = RTGP-SkyRailway 的**扩展 mod**（独立仓库、独立 modid；不改 RTGP-SkyRailway 源码）。
 每个 T 号 = 一个（或一组）新群系。
 
-> 新群系只在 **REID**（Roughly Enough IDs，modid `jeid`）加载时注册（群系 id 可 >255）；没装 REID 时不注册。
+> 群系 id 超过 255 时需要 **REID**（Roughly Enough IDs，modid `jeid`）；id 在 256 以内时不需要。
 
 ## 编号表（T01–T16）
 
@@ -28,9 +28,9 @@ RTGP-ChinaTerrain = RTGP-SkyRailway 的**扩展 mod**（独立仓库、独立 mo
 
 ## 进度
 
-- [ ] 仓库起步：LICENSE（RTGP-ChinaTerrain License 1.1 / RTGPCT-1.1）、README、本计划
-- [ ] 扩展 mod 骨架（依赖 RTGP-SkyRailway / `rtg`）
-- [ ] T01 横断岭谷
+- [x] 仓库起步：LICENSE（RTGP-ChinaTerrain License 1.1 / RTGPCT-1.1）、README、本计划
+- [x] 扩展 mod 骨架（RetroFuturaGradle，依赖 RTGP-SkyRailway 0.6.4 / `rtg`，modid `rtgchinaterrain`）
+- [x] T01 横断岭谷（0.1.0，`minecraft:hengduan_mountains`）
 - [ ] T02 …
 - [ ] …T16
 
