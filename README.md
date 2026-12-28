@@ -14,7 +14,7 @@
 | T01 | 横断山脉 | `minecraft:hengduan_mountains` |
 
 ## 状态
-0.1.2：T01 横断山脉（依赖 RTGP-SkyRailway ≥ 0.6.6；含版本检测）。见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)。
+0.1.3：T01 横断山脉（修 BiomeProperties 温度 0.1~0.2 禁区导致的启动崩溃）。见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)。
 
 ## 许可证
 **RTGP-ChinaTerrain License 1.1（RTGPCT-1.1）** —— GPL-3.0 骨架 + Section 2a Excluded Parties。
