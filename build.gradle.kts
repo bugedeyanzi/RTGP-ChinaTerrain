@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "org.rtgchinaterrain"
-version = "0.1.0"
+version = "0.1.1"
 
 base {
     archivesName.set("RTGP-ChinaTerrain-1.12.2")
@@ -21,7 +21,7 @@ repositories {
 dependencies {
     // 编译期依赖，CI 下到 libs/（见 .github/workflows/build.yml）
     compileOnly(files("libs/cavebiomesapi-1.1.6.jar"))
-    compileOnly(rfg.deobf(files("libs/RTGP-SkyRailway-1.12.2-9.1.0-0.6.4.jar")))
+    compileOnly(rfg.deobf(files("libs/RTGP-SkyRailway-1.12.2-0.6.6.jar")))
 }
 
 java {
