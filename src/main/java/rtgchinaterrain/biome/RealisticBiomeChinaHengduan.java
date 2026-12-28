@@ -52,15 +52,25 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
         // T01 第一版：暂不加 RTG 装饰（先看地形效果）。
     }
 
-    /** T01 横断地形：南北走向的平行岭谷（ridged 噪声）。 */
+    /**
+     * T01 横断地形：南北走向的平行岭谷（ridged 噪声）。
+     *
+     * <p>0.1.4 调整（玩家反馈「山顶像高原 ~390 平整」「没有绵延感」）：
+     * <ul>
+     *   <li>整条脊线 ridge=1 处处等高 → 加「沿脊线峰谷」噪声（peak）→ 峰与鞍交替，不再平顶；</li>
+     *   <li>峰顶 raw 压到 ≤~142（×4 放大 ≤379，低于 SkyRailwaySupport 的 softCap=380）→ 不再被软上限压平；</li>
+     *   <li>RIDGE_SPAN 420→260、ALONG_SPAN 2600→800：一片群系里能看到多条平行岭、脊线成串起伏；</li>
+     *   <li>第二层小脊（ridge2）给山体加锯齿。</li>
+     * </ul>
+     */
     public static class TerrainChinaHengduan extends TerrainBase {
 
-        /** 两条山脊的间距（横跨山岭方向，格） */
-        private static final float RIDGE_SPAN = 420f;
-        /** 沿山岭走向的拉伸（格）—— 越大山脊越「长」 */
-        private static final float ALONG_SPAN = 2600f;
+        /** 两条山脊的间距（横跨山岭方向，格）—— 变小，让小片群系里也能见到多条平行岭 */
+        private static final float RIDGE_SPAN = 260f;
+        /** 沿山岭走向的波长（格）—— 800 而不是 2600：脊线会起伏、成串，不是一条无限长的直线 */
+        private static final float ALONG_SPAN = 800f;
         /** 走向摆动幅度（格） */
-        private static final float SWAY = 160f;
+        private static final float SWAY = 90f;
 
         public TerrainChinaHengduan() {
         }
@@ -71,20 +81,27 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
             final SimplexNoise sn = rtgWorld.simplexInstance(0);
 
             // 岭谷走向轻微摆动（低频噪声）
-            final float sway = sn.noise2f(x / 1400f, y / 1400f) * SWAY;
+            final float sway = sn.noise2f(x / 900f, y / 900f) * SWAY;
             final float u = (x + sway) / RIDGE_SPAN;
             final float v = y / ALONG_SPAN;
 
             // ridged 噪声：脊线处 = 1，谷地 = 0
             float ridge = 1f - Math.abs(sn.noise2f(u, v));
-            ridge = ridge * ridge * ridge; // 更尖的脊
+            ridge = ridge * ridge; // 收尖脊线
 
-            // 谷底 ~68 → 山脊 ~165（raw；再经 SkyRailwaySupport 的 scale≈4 放大到 400+ 格）
-            float h = 68f + ridge * 97f;
+            // 沿脊线的峰谷起伏（0..1）—— 没有它，整条脊线 ridge=1 处处等高 → 像高原
+            final float peak = 0.5f + 0.5f * rtgWorld.simplexInstance(3).noise2f(x / 300f, y / 300f);
+
+            // 谷底 ~68 → 峰顶最高 ~130（raw；×4 放大后 <380，不撞 softCap，不被压平）
+            float h = 68f + ridge * (30f + 32f * peak);
+
+            // 第二层小脊（更碎），给山体加锯齿
+            final float ridge2 = 1f - Math.abs(rtgWorld.simplexInstance(4).noise2f(x / 130f, y / 230f));
+            h += ridge2 * ridge2 * 6f * (0.4f + 0.6f * peak);
 
             // 中频 / 高频细节
-            h += blendedHillHeight(rtgWorld.simplexInstance(1).noise2f(x / 90f, y / 90f), 0.2f) * 6f;
-            h += blendedHillHeight(rtgWorld.simplexInstance(2).noise2f(x / 37f, y / 37f), 0.2f) * 3f;
+            h += blendedHillHeight(rtgWorld.simplexInstance(1).noise2f(x / 90f, y / 90f), 0.2f) * 4f;
+            h += blendedHillHeight(rtgWorld.simplexInstance(2).noise2f(x / 37f, y / 37f), 0.2f) * 2f;
 
             return riverized(h, river);
         }
