@@ -35,7 +35,7 @@ public final class ChinaBiomeInit {
         final int id = Biome.getIdForBiome(HENGDUAN);
 
         // 进 GenLayerBiome 的抽签池（Outlands 的 GenLayerBiome 读 BiomeManager.getBiomes(type)）
-        BiomeManager.addBiome(BiomeManager.BiomeType.COOL, new BiomeManager.BiomeEntry(HENGDUAN, 30)); // 0.1.4: 8→30，群系更大更连片（绵延）
+        BiomeManager.addBiome(BiomeManager.BiomeType.COOL, new BiomeManager.BiomeEntry(HENGDUAN, 50)); // 0.1.7: 30→50，群系更大、更容易连成片
 
         // BiomeAnalyzer 的 flag 系统（LAND 等）按 BiomeDictionary 类型判断
         BiomeDictionary.addTypes(HENGDUAN,

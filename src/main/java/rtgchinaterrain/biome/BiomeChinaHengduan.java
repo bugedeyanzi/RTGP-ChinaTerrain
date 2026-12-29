@@ -42,10 +42,10 @@ public class BiomeChinaHengduan extends Biome {
 
     /**
      * 0.1.5：云杉树 —— vanilla BiomeDecorator 的 treesPerChunk 会调到这里。
-     * WorldGenTaiga2 = 高大的云杉；1/4 概率用 WorldGenTaiga1（小云杉）。
+     * 和原版 BiomeTaiga（Taiga/TaigaHills）一致：1/3 概率 WorldGenTaiga1（小云杉），2/3 WorldGenTaiga2(false)。
      */
     @Override
     public WorldGenAbstractTree getRandomTreeFeature(Random rand) {
-        return rand.nextInt(4) == 0 ? new WorldGenTaiga1() : new WorldGenTaiga2(false);
+        return rand.nextInt(3) == 0 ? new WorldGenTaiga1() : new WorldGenTaiga2(false);
     }
 }

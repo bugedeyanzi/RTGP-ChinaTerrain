@@ -63,20 +63,32 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
     }
 
     /**
-     * T01 横断地形（0.1.6 重做）：多条平行岭谷（波浪式）+ V 形深谷。
+     * T01 横断地形（0.1.7 重做）：主岭 + 分叉支脉（ridged 骨架连成网）、宽脊缓坡、谷底有河。
      *
-     * <p>0.1.4/0.1.5 的 {@code 1 - |噪声|} 脊线在一片群系里往往只看到一条岭 + 大片平谷底
-     *（玩家反馈「还没做出 V 形深谷和波浪式结构，只像一条山脉 + 山脚平原」）。
-     *
-     * <p>0.1.6 改成：横向**三角波**（一个周期 = 一条岭 + 一条 V 形谷），相位加噪声扰动让岭线弯曲、
-     * 不等距；脊顶再乘「沿脊线峰谷」噪声 → 岭—谷—岭—谷 波浪式起伏，谷底是尖 V（不再是平底）。
+     * <p>0.1.6 的横向三角波太窄太陡（「刀片山」），谷也没了。0.1.7 改回 2D ridged 骨架
+     * （{@code 1-|n|} 的零线天然连成网 = 主岭 + 分叉支脉，互相连），但用**分段剖面**：
+     * 脊顶一段平台（宽脊，约 90 格宽）、两侧 smoothstep 缓坡、谷底压到海平面以下（河谷有水）。
+     * 群系边缘用 border（本群系权重 0..1）把高度拉回平地 68 —— 不再出现「半截山」。
      */
     public static class TerrainChinaHengduan extends TerrainBase {
 
-        /** 岭谷周期（横跨山岭方向，格）：1 个周期 = 一条岭 + 一条 V 形谷 */
-        private static final float RIDGE_SPAN = 110f;
+        /** ridged 骨架的尺度（格）—— 约 = 岭间距 */
+        private static final float RIDGE_SPAN = 450f;
+        /** 南北向拉伸（让岭大致南北走向） */
+        private static final float NS_STRETCH = 2.4f;
         /** 走向摆动幅度（格） */
-        private static final float SWAY = 60f;
+        private static final float SWAY = 120f;
+
+        /** 脊顶平台：|n| <= 0.10 的部分都是宽脊（约 45 格半边） */
+        private static final float CREST_R0 = 0.10f;
+        /** 坡脚：|n| >= 0.62 → 谷底 */
+        private static final float CREST_R1 = 0.62f;
+
+        /** 谷底 raw：放大后 ≈ 43 格（低于海平面 63 → 河谷有水） */
+        private static final float VALLEY_H = 58f;
+        /** 脊顶 base + peak 起伏 → raw 114..134 → 放大后约 270~367 格 */
+        private static final float CREST_H0 = 114f;
+        private static final float CREST_H1 = 20f;
 
         public TerrainChinaHengduan() {
         }
@@ -86,30 +98,42 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
 
             final SimplexNoise sn = rtgWorld.simplexInstance(0);
 
-            // 岭谷走向轻微摆动（低频噪声）
-            final float sway = sn.noise2f(x / 700f, y / 700f) * SWAY;
-            float phase = (x + sway) / RIDGE_SPAN;
+            // 走向摆动 + 南北拉长
+            final float sway = sn.noise2f(x / 1200f, y / 1200f) * SWAY;
+            final float u = (x + sway) / RIDGE_SPAN;
+            final float v = y / (RIDGE_SPAN * NS_STRETCH);
 
-            // 相位扰动：岭线弯曲、岭距不等（噪声在 0.30 个周期内晃）
-            phase += rtgWorld.simplexInstance(5).noise2f(x / 500f, y / 900f) * 0.30f;
+            // ridged 骨架：|n| = 0 处是脊线（零线连成网 → 主岭 + 分叉支脉相连）
+            final float r = Math.abs(sn.noise2f(u, v));
 
-            // 三角波：1 = 脊线（尖），0 = 谷底（直线斜坡 → V 形谷）
-            final float t = phase - (float) Math.floor(phase);
-            final float tri = 1f - Math.abs(2f * t - 1f);
+            // 分段剖面：1 = 宽脊平台，0 = 谷底；中间 smoothstep 缓坡
+            final float prof;
+            if (r <= CREST_R0) {
+                prof = 1f;
+            } else if (r >= CREST_R1) {
+                prof = 0f;
+            } else {
+                final float s = (r - CREST_R0) / (CREST_R1 - CREST_R0);
+                final float ss = s * s * (3f - 2f * s);
+                prof = 1f - ss;
+            }
 
             // 沿脊线的峰谷起伏（0..1）
             final float peak = 0.5f + 0.5f * rtgWorld.simplexInstance(3).noise2f(x / 300f, y / 300f);
 
-            // 谷底 68 → 脊顶 ~130（raw；×4 → 63..331），峰顶最高 ~142 → 379，仍在 softCap 380 以下
-            float h = 68f + tri * (30f + 32f * peak);
+            final float crest = CREST_H0 + CREST_H1 * peak;
 
-            // 第二层小脊（更碎），给山体加锯齿
-            final float ridge2 = 1f - Math.abs(rtgWorld.simplexInstance(4).noise2f(x / 130f, y / 230f));
-            h += ridge2 * ridge2 * 6f * (0.4f + 0.6f * peak);
+            // 谷底 58 → 脊顶 114..134（raw）
+            float h = VALLEY_H + (crest - VALLEY_H) * prof;
 
             // 中频 / 高频细节
-            h += blendedHillHeight(rtgWorld.simplexInstance(1).noise2f(x / 90f, y / 90f), 0.2f) * 4f;
+            h += blendedHillHeight(rtgWorld.simplexInstance(1).noise2f(x / 90f, y / 90f), 0.2f) * 3f;
             h += blendedHillHeight(rtgWorld.simplexInstance(2).noise2f(x / 37f, y / 37f), 0.2f) * 2f;
+
+            // 群系边缘：border（本群系权重 0..1）→ 高度缓坡拉回平地 68
+            float edge = Math.min(1f, Math.max(0f, border * 2f));
+            edge = edge * edge * (3f - 2f * edge);
+            h = 68f + (h - 68f) * edge;
 
             return riverized(h, river);
         }

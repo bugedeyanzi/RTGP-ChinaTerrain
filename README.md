@@ -14,7 +14,7 @@
 | T01 | 横断山脉 | `minecraft:hengduan_mountains` |
 
 ## 状态
-0.1.6：T01 地形重做——横向三角波 → 多条平行岭谷（波浪式）+ V 形深谷（不再是「一条山 + 平谷底」）。0.1.5：云杉 + 雪层 + 雪方块。见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)。
+0.1.7：T01 地形 v4——ridged 骨架（主岭 + 分叉支脉相连）+ 宽脊平台 + smoothstep 缓坡 + 谷底低于海平面（河谷有水）+ 群系边缘缓坡回平地 68；weight 50。见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)。
 
 ## 许可证
 **RTGP-ChinaTerrain License 1.1（RTGPCT-1.1）** —— GPL-3.0 骨架 + Section 2a Excluded Parties。
