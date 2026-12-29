@@ -63,32 +63,27 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
     }
 
     /**
-     * T01 横断地形（0.1.7 重做）：主岭 + 分叉支脉（ridged 骨架连成网）、宽脊缓坡、谷底有河。
+     * T01 横断地形（0.1.8）：0.1.7 的 ridged 骨架（450 格）+ 0.1.5 的「平方」剖面，
+     * 改窄平台（10~20 格）+ 更宽的谷底。
      *
-     * <p>0.1.6 的横向三角波太窄太陡（「刀片山」），谷也没了。0.1.7 改回 2D ridged 骨架
-     * （{@code 1-|n|} 的零线天然连成网 = 主岭 + 分叉支脉，互相连），但用**分段剖面**：
-     * 脊顶一段平台（宽脊，约 90 格宽）、两侧 smoothstep 缓坡、谷底压到海平面以下（河谷有水）。
-     * 群系边缘用 border（本群系权重 0..1）把高度拉回平地 68 —— 不再出现「半截山」。
+     * <p>玩家反馈 0.1.7：山体太大可以留（450 格不还），但 90 格宽的脊顶平台又成平地了，
+     * 只要 0.1.5 那种山形。0.1.8：脊顶平台压到 ~18 格（|n|≤0.02），
+     * 剖面改回 0.1.5 的平方形状（坡度同 0.1.5），坡脚提前到 |n|≥0.60 → 谷底比 0.1.5 宽；
+     * 谷底 68（放大后 ~83，不再压到海平面以下）；高度/细节/边缘缓坡同前。
      */
     public static class TerrainChinaHengduan extends TerrainBase {
 
-        /** ridged 骨架的尺度（格）—— 约 = 岭间距 */
+        /** ridged 骨架的尺度（格）—— 0.1.7 的 450，不变 */
         private static final float RIDGE_SPAN = 450f;
         /** 南北向拉伸（让岭大致南北走向） */
         private static final float NS_STRETCH = 2.4f;
         /** 走向摆动幅度（格） */
         private static final float SWAY = 120f;
 
-        /** 脊顶平台：|n| <= 0.10 的部分都是宽脊（约 45 格半边） */
-        private static final float CREST_R0 = 0.10f;
-        /** 坡脚：|n| >= 0.62 → 谷底 */
-        private static final float CREST_R1 = 0.62f;
-
-        /** 谷底 raw：放大后 ≈ 43 格（低于海平面 63 → 河谷有水） */
-        private static final float VALLEY_H = 58f;
-        /** 脊顶 base + peak 起伏 → raw 114..134 → 放大后约 270~367 格 */
-        private static final float CREST_H0 = 114f;
-        private static final float CREST_H1 = 20f;
+        /** 窄平台：|n| ≤ 0.02 的部分（约 18 格宽） */
+        private static final float CREST_R0 = 0.02f;
+        /** 坡脚：|n| ≥ 0.60 → 谷底（比 0.1.5 宽） */
+        private static final float CREST_R1 = 0.60f;
 
         public TerrainChinaHengduan() {
         }
@@ -106,7 +101,7 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
             // ridged 骨架：|n| = 0 处是脊线（零线连成网 → 主岭 + 分叉支脉相连）
             final float r = Math.abs(sn.noise2f(u, v));
 
-            // 分段剖面：1 = 宽脊平台，0 = 谷底；中间 smoothstep 缓坡
+            // 剖面：窄平台 → 0.1.5 同款平方坡 → 谷底（0）
             final float prof;
             if (r <= CREST_R0) {
                 prof = 1f;
@@ -114,20 +109,21 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
                 prof = 0f;
             } else {
                 final float s = (r - CREST_R0) / (CREST_R1 - CREST_R0);
-                final float ss = s * s * (3f - 2f * s);
-                prof = 1f - ss;
+                prof = (1f - s) * (1f - s);
             }
 
             // 沿脊线的峰谷起伏（0..1）
             final float peak = 0.5f + 0.5f * rtgWorld.simplexInstance(3).noise2f(x / 300f, y / 300f);
 
-            final float crest = CREST_H0 + CREST_H1 * peak;
+            // 0.1.5 同款：谷底 68 → 脊顶 98..130（raw）
+            float h = 68f + prof * (30f + 32f * peak);
 
-            // 谷底 58 → 脊顶 114..134（raw）
-            float h = VALLEY_H + (crest - VALLEY_H) * prof;
+            // 第二层小脊（更碎），给山体加锯齿
+            final float ridge2 = 1f - Math.abs(rtgWorld.simplexInstance(4).noise2f(x / 130f, y / 230f));
+            h += ridge2 * ridge2 * 6f * (0.4f + 0.6f * peak);
 
-            // 中频 / 高频细节
-            h += blendedHillHeight(rtgWorld.simplexInstance(1).noise2f(x / 90f, y / 90f), 0.2f) * 3f;
+            // 中频 / 高频细节（0.1.5 同款）
+            h += blendedHillHeight(rtgWorld.simplexInstance(1).noise2f(x / 90f, y / 90f), 0.2f) * 4f;
             h += blendedHillHeight(rtgWorld.simplexInstance(2).noise2f(x / 37f, y / 37f), 0.2f) * 2f;
 
             // 群系边缘：border（本群系权重 0..1）→ 高度缓坡拉回平地 68
