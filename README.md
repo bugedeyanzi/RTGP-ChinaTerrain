@@ -14,7 +14,7 @@
 | T01 | 横断山脉 | `minecraft:hengduan_mountains` |
 
 ## 状态
-0.1.4：T01 地形调整——山顶峰谷起伏（不再像高原）、脊线成串 + weight 30（绵延）。见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)。
+0.1.5：T01 保留山脚平原 + 云杉树（treesPerChunk 10）+ 雪层（snow layer；高处自动 + 山脚稀疏 deco）。见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)。
 
 ## 许可证
 **RTGP-ChinaTerrain License 1.1（RTGPCT-1.1）** —— GPL-3.0 骨架 + Section 2a Excluded Parties。

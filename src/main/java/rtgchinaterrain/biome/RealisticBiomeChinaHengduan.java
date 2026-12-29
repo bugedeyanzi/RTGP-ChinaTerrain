@@ -3,6 +3,7 @@ package rtgchinaterrain.biome;
 import java.util.Random;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockSnow;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.world.biome.Biome;
@@ -12,6 +13,8 @@ import rtg.api.config.BiomeConfig;
 import rtg.api.util.noise.SimplexNoise;
 import rtg.api.world.RTGWorld;
 import rtg.api.world.biome.RealisticBiomeBase;
+import rtg.api.world.deco.DecoWorldGen;
+import rtg.api.world.gen.feature.WorldGenLayers;
 import rtg.api.world.surface.SurfaceBase;
 import rtg.api.world.terrain.TerrainBase;
 import rtgchinaterrain.ChinaBiomeInit;
@@ -49,7 +52,14 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
 
     @Override
     public void initDecos() {
-        // T01 第一版：暂不加 RTG 装饰（先看地形效果）。
+        // 0.1.5：云杉林下「铺点雪」—— WorldGenLayers 从空中往下丢雪层（只落在草/土上，scatter=4 → 约 25%）
+        final WorldGenLayers snow = new WorldGenLayers(
+            Blocks.SNOW_LAYER.getDefaultState(),
+            BlockSnow.LAYERS,
+            /* dropHeight */ 8,
+            /* layerRange */ 3,
+            /* scatter */ 4);
+        this.addDeco(new DecoWorldGen(snow).setLoops(2).setChance(1));
     }
 
     /**
@@ -107,7 +117,7 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
         }
     }
 
-    /** T01 表面：草地；陡崖露岩石；k >= 150 以上盖雪（雪线）。 */
+    /** T01 表面：草地；陡崖露岩石。雪层交给 RTG 的 snow layer 逻辑（温度随海拔下降，约 y>=140 起盖雪层）。 */
     public static class SurfaceChinaHengduan extends SurfaceBase {
 
         public SurfaceChinaHengduan(BiomeConfig config, IBlockState top, IBlockState filler) {
@@ -136,11 +146,9 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
                         }
                     } else {
                         if (depth == 0 && k > 61) {
-                            if (k >= 150) {
-                                primer.setBlockState(x, k, z, Blocks.SNOW.getDefaultState());
-                            } else {
-                                primer.setBlockState(x, k, z, topBlock);
-                            }
+                            // 0.1.5：不再放「雪块」—— 顶层统一铺草，雪层交给 RTG 的 snow layer 逻辑
+                            //（温度随海拔下降：约 y>=140 起 getFloatTemperature <= 0.12，会自动盖雪层，树叶/地面都有）
+                            primer.setBlockState(x, k, z, topBlock);
                         } else if (depth < 4) {
                             primer.setBlockState(x, k, z, fillerBlock);
                         }

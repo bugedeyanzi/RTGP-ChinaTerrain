@@ -1,8 +1,13 @@
 package rtgchinaterrain.biome;
 
+import java.util.Random;
+
 import net.minecraft.init.Blocks;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.feature.WorldGenAbstractTree;
+import net.minecraft.world.gen.feature.WorldGenTaiga1;
+import net.minecraft.world.gen.feature.WorldGenTaiga2;
 
 /**
  * T01「横断山脉」群系本体。
@@ -27,11 +32,20 @@ public class BiomeChinaHengduan extends Biome {
         this.topBlock = Blocks.GRASS.getDefaultState();
         this.fillerBlock = Blocks.DIRT.getDefaultState();
 
-        this.decorator.treesPerChunk = 0;
+        this.decorator.treesPerChunk = 10; // 0.1.5: 云杉（8~12）
         this.decorator.flowersPerChunk = 0;
         this.decorator.grassPerChunk = 0;
         this.decorator.deadBushPerChunk = 0;
         this.decorator.cactiPerChunk = 0;
         this.spawnableCreatureList.clear();
+    }
+
+    /**
+     * 0.1.5：云杉树 —— vanilla BiomeDecorator 的 treesPerChunk 会调到这里。
+     * WorldGenTaiga2 = 高大的云杉；1/4 概率用 WorldGenTaiga1（小云杉）。
+     */
+    @Override
+    public WorldGenAbstractTree getRandomTreeFeature(Random rand) {
+        return rand.nextInt(4) == 0 ? new WorldGenTaiga1() : new WorldGenTaiga2(false);
     }
 }
