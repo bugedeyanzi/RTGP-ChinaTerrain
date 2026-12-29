@@ -9,7 +9,9 @@ import org.apache.logging.log4j.Logger;
 
 import rtg.api.RTGAPI;
 import rtgchinaterrain.biome.BiomeChinaHengduan;
+import rtgchinaterrain.biome.BiomeChinaSichuanHills;
 import rtgchinaterrain.biome.RealisticBiomeChinaHengduan;
+import rtgchinaterrain.biome.RealisticBiomeChinaSichuanHills;
 
 /**
  * RTGP-ChinaTerrain 的群系注册入口。
@@ -23,6 +25,9 @@ public final class ChinaBiomeInit {
 
     /** T01 横断山脉。 */
     public static Biome HENGDUAN;
+
+    /** T02 川中丘陵。 */
+    public static Biome SICHUAN_HILLS;
 
     private ChinaBiomeInit() {
     }
@@ -44,12 +49,31 @@ public final class ChinaBiomeInit {
             BiomeDictionary.Type.COLD);
 
         LOGGER.info("[RTGP-ChinaTerrain] registered biome {} (id={})", HENGDUAN.getRegistryName(), id);
+
+        // ---- T02 川中丘陵 ----
+        SICHUAN_HILLS = new BiomeChinaSichuanHills();
+        ForgeRegistries.BIOMES.register(SICHUAN_HILLS);
+
+        final int id2 = Biome.getIdForBiome(SICHUAN_HILLS);
+
+        // 亚热带湿润 → WARM 池
+        BiomeManager.addBiome(BiomeManager.BiomeType.WARM, new BiomeManager.BiomeEntry(SICHUAN_HILLS, 40));
+
+        BiomeDictionary.addTypes(SICHUAN_HILLS,
+            BiomeDictionary.Type.HILLS,
+            BiomeDictionary.Type.PLAINS);
+        // 0.2.0: T02 川中丘陵
+        LOGGER.info("[RTGP-ChinaTerrain] registered biome {} (id={})", SICHUAN_HILLS.getRegistryName(), id2);
     }
 
     public static void postInit() {
         if (HENGDUAN != null) {
             RTGAPI.addRTGBiomes(new RealisticBiomeChinaHengduan());
             LOGGER.info("[RTGP-ChinaTerrain] added RealisticBiome for {}", HENGDUAN.getRegistryName());
+        }
+        if (SICHUAN_HILLS != null) {
+            RTGAPI.addRTGBiomes(new RealisticBiomeChinaSichuanHills());
+            LOGGER.info("[RTGP-ChinaTerrain] added RealisticBiome for {}", SICHUAN_HILLS.getRegistryName());
         }
     }
 }

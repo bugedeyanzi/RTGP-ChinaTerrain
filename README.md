@@ -12,9 +12,10 @@
 | 编号 | 群系 | 注册名 |
 |---|---|---|
 | T01 | 横断山脉 | `minecraft:hengduan_mountains` |
+| T02 | 川中丘陵 | `minecraft:sichuan_hills` |
 
 ## 状态
-0.1.8：T01 地形 v5——450 格 ridged 骨架（主岭 + 分叉支脉）+ 0.1.5 平方剖面 + 窄平台（~18 格）+ 更宽谷底（68→~83，不低海平面）+ 边缘 border 缓坡；weight 50。见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)。
+0.2.0：T02 川中丘陵（馒头山圆丘 + 偶尔方山台地）；0.1.8：T01 地形 v5——450 格 ridged 骨架（主岭 + 分叉支脉）+ 0.1.5 平方剖面 + 窄平台（~18 格）+ 更宽谷底（68→~83，不低海平面）+ 边缘 border 缓坡；weight 50。见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)。
 
 ## 许可证
 **RTGP-ChinaTerrain License 1.1（RTGPCT-1.1）** —— GPL-3.0 骨架 + Section 2a Excluded Parties。
