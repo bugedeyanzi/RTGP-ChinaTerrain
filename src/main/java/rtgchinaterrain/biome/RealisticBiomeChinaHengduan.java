@@ -117,7 +117,7 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
         }
     }
 
-    /** T01 表面：草地；陡崖露岩石。雪层交给 RTG 的 snow layer 逻辑（温度随海拔下降，约 y>=140 起盖雪层）。 */
+    /** T01 表面：草地；陡崖露岩石；k >= 150 以上是雪方块（山上）；山脚平原的雪层由 deco 铺（WorldGenLayers）。 */
     public static class SurfaceChinaHengduan extends SurfaceBase {
 
         public SurfaceChinaHengduan(BiomeConfig config, IBlockState top, IBlockState filler) {
@@ -146,9 +146,11 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
                         }
                     } else {
                         if (depth == 0 && k > 61) {
-                            // 0.1.5：不再放「雪块」—— 顶层统一铺草，雪层交给 RTG 的 snow layer 逻辑
-                            //（温度随海拔下降：约 y>=140 起 getFloatTemperature <= 0.12，会自动盖雪层，树叶/地面都有）
-                            primer.setBlockState(x, k, z, topBlock);
+                            if (k >= 150) {
+                                primer.setBlockState(x, k, z, Blocks.SNOW.getDefaultState()); // 0.1.5: 山上=雪方块（维持原样）
+                            } else {
+                                primer.setBlockState(x, k, z, topBlock);
+                            }
                         } else if (depth < 4) {
                             primer.setBlockState(x, k, z, fillerBlock);
                         }
