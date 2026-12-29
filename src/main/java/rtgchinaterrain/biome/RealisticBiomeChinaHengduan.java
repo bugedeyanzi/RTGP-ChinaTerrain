@@ -63,24 +63,20 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
     }
 
     /**
-     * T01 横断地形：南北走向的平行岭谷（ridged 噪声）。
+     * T01 横断地形（0.1.6 重做）：多条平行岭谷（波浪式）+ V 形深谷。
      *
-     * <p>0.1.4 调整（玩家反馈「山顶像高原 ~390 平整」「没有绵延感」）：
-     * <ul>
-     *   <li>整条脊线 ridge=1 处处等高 → 加「沿脊线峰谷」噪声（peak）→ 峰与鞍交替，不再平顶；</li>
-     *   <li>峰顶 raw 压到 ≤~142（×4 放大 ≤379，低于 SkyRailwaySupport 的 softCap=380）→ 不再被软上限压平；</li>
-     *   <li>RIDGE_SPAN 420→260、ALONG_SPAN 2600→800：一片群系里能看到多条平行岭、脊线成串起伏；</li>
-     *   <li>第二层小脊（ridge2）给山体加锯齿。</li>
-     * </ul>
+     * <p>0.1.4/0.1.5 的 {@code 1 - |噪声|} 脊线在一片群系里往往只看到一条岭 + 大片平谷底
+     *（玩家反馈「还没做出 V 形深谷和波浪式结构，只像一条山脉 + 山脚平原」）。
+     *
+     * <p>0.1.6 改成：横向**三角波**（一个周期 = 一条岭 + 一条 V 形谷），相位加噪声扰动让岭线弯曲、
+     * 不等距；脊顶再乘「沿脊线峰谷」噪声 → 岭—谷—岭—谷 波浪式起伏，谷底是尖 V（不再是平底）。
      */
     public static class TerrainChinaHengduan extends TerrainBase {
 
-        /** 两条山脊的间距（横跨山岭方向，格）—— 变小，让小片群系里也能见到多条平行岭 */
-        private static final float RIDGE_SPAN = 260f;
-        /** 沿山岭走向的波长（格）—— 800 而不是 2600：脊线会起伏、成串，不是一条无限长的直线 */
-        private static final float ALONG_SPAN = 800f;
+        /** 岭谷周期（横跨山岭方向，格）：1 个周期 = 一条岭 + 一条 V 形谷 */
+        private static final float RIDGE_SPAN = 110f;
         /** 走向摆动幅度（格） */
-        private static final float SWAY = 90f;
+        private static final float SWAY = 60f;
 
         public TerrainChinaHengduan() {
         }
@@ -91,19 +87,21 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
             final SimplexNoise sn = rtgWorld.simplexInstance(0);
 
             // 岭谷走向轻微摆动（低频噪声）
-            final float sway = sn.noise2f(x / 900f, y / 900f) * SWAY;
-            final float u = (x + sway) / RIDGE_SPAN;
-            final float v = y / ALONG_SPAN;
+            final float sway = sn.noise2f(x / 700f, y / 700f) * SWAY;
+            float phase = (x + sway) / RIDGE_SPAN;
 
-            // ridged 噪声：脊线处 = 1，谷地 = 0
-            float ridge = 1f - Math.abs(sn.noise2f(u, v));
-            ridge = ridge * ridge; // 收尖脊线
+            // 相位扰动：岭线弯曲、岭距不等（噪声在 0.30 个周期内晃）
+            phase += rtgWorld.simplexInstance(5).noise2f(x / 500f, y / 900f) * 0.30f;
 
-            // 沿脊线的峰谷起伏（0..1）—— 没有它，整条脊线 ridge=1 处处等高 → 像高原
+            // 三角波：1 = 脊线（尖），0 = 谷底（直线斜坡 → V 形谷）
+            final float t = phase - (float) Math.floor(phase);
+            final float tri = 1f - Math.abs(2f * t - 1f);
+
+            // 沿脊线的峰谷起伏（0..1）
             final float peak = 0.5f + 0.5f * rtgWorld.simplexInstance(3).noise2f(x / 300f, y / 300f);
 
-            // 谷底 ~68 → 峰顶最高 ~130（raw；×4 放大后 <380，不撞 softCap，不被压平）
-            float h = 68f + ridge * (30f + 32f * peak);
+            // 谷底 68 → 脊顶 ~130（raw；×4 → 63..331），峰顶最高 ~142 → 379，仍在 softCap 380 以下
+            float h = 68f + tri * (30f + 32f * peak);
 
             // 第二层小脊（更碎），给山体加锯齿
             final float ridge2 = 1f - Math.abs(rtgWorld.simplexInstance(4).noise2f(x / 130f, y / 230f));

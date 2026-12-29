@@ -14,7 +14,7 @@
 | T01 | 横断山脉 | `minecraft:hengduan_mountains` |
 
 ## 状态
-0.1.5：T01 保留山脚平原 + 云杉树（treesPerChunk 10）；山上（k≥150）= 雪方块；山脚平原铺雪层（snow layer deco）。见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)。
+0.1.6：T01 地形重做——横向三角波 → 多条平行岭谷（波浪式）+ V 形深谷（不再是「一条山 + 平谷底」）。0.1.5：云杉 + 雪层 + 雪方块。见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)。
 
 ## 许可证
 **RTGP-ChinaTerrain License 1.1（RTGPCT-1.1）** —— GPL-3.0 骨架 + Section 2a Excluded Parties。
