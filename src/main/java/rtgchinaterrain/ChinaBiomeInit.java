@@ -56,8 +56,8 @@ public final class ChinaBiomeInit {
 
         final int id2 = Biome.getIdForBiome(SICHUAN_HILLS);
 
-        // 亚热带湿润 → WARM 池
-        BiomeManager.addBiome(BiomeManager.BiomeType.WARM, new BiomeManager.BiomeEntry(SICHUAN_HILLS, 40));
+        // 亚热带湿润 → WARM 池；0.2.1: weight 40→2 —— 小群系（80x80 / 80x160 那种），嵌在平原/森林里
+        BiomeManager.addBiome(BiomeManager.BiomeType.WARM, new BiomeManager.BiomeEntry(SICHUAN_HILLS, 2));
 
         BiomeDictionary.addTypes(SICHUAN_HILLS,
             BiomeDictionary.Type.HILLS,

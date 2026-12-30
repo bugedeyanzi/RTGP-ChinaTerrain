@@ -52,31 +52,44 @@ public class RealisticBiomeChinaSichuanHills extends RealisticBiomeBase {
     }
 
     /**
-     * T02 川中丘陵地形：低振幅中频圆丘（馒头山）+ 偶尔方山台地。
+     * T02 川中丘陵地形（0.2.1）：小而纵深的群系（嵌在平原/森林里）——不做边缘打磨。
+     * 山比较尖（不是刀片山）、半山腰有平地：
+     *
+     * <p>剖面（丘陵噪声 n ∈ 0..1）：
+     * <ul>
+     *   <li>0.22~0.52：缓坡上升（山脚 → 半山腰）</li>
+     *   <li>0.52~0.68：<b>半山腰的平地</b>（平台）</li>
+     *   <li>0.68~0.86：再上升到<b>尖峰</b>（smoothstep，非刀锋）</li>
+     * </ul>
+     * 幅度：raw 68 → ~105（放大后 83 → ~233 格）。
      */
     public static class TerrainChinaSichuanHills extends TerrainBase {
+
+        /** 最大抬升幅度（raw） */
+        private static final float AMP = 30f;
 
         @Override
         public float generateNoise(RTGWorld rtgWorld, int x, int y, float border, float river) {
 
             final SimplexNoise sn = rtgWorld.simplexInstance(0);
 
-            // 馒头山：两层圆滑噪声（低频大丘 + 中频小丘）
-            final float h1 = 0.5f + 0.5f * sn.noise2f(x / 180f, y / 180f);
-            final float h2 = 0.5f + 0.5f * rtgWorld.simplexInstance(1).noise2f(x / 70f, y / 70f);
+            // 丘陵噪声 0..1（一个丘 ~80 格宽）
+            float n = 0.5f + 0.5f * sn.noise2f(x / 80f, y / 80f);
+            n += 0.10f * rtgWorld.simplexInstance(1).noise2f(x / 26f, y / 26f);
+            n = Math.min(1f, Math.max(0f, n));
 
-            // 谷底 68 → 丘顶 92（raw；放大后 ~83 → ~179）
-            float h = 68f + 18f * h1 + 6f * h2;
+            // 半山腰平台：a = 山脚→半山腰，b = 半山腰→尖峰
+            final float a = smoothstep(0.22f, 0.52f, n);
+            final float b = smoothstep(0.68f, 0.86f, n);
+            final float prof = 0.42f * a + 0.58f * b;
 
-            // 偶尔方山台地：低频噪声过阈值 → smoothstep 切出平顶 + 陡坎
-            final float mesa = rtgWorld.simplexInstance(3).noise2f(x / 360f, y / 360f);
-            final float m = smoothstep(0.42f, 0.50f, mesa);
-            h += m * (10f + 4f * rtgWorld.simplexInstance(4).noise2f(x / 90f, y / 90f));
+            // 每座丘高度略有起伏（0.75..1.25）
+            final float heightMod = 0.75f + 0.5f * (0.5f + 0.5f * rtgWorld.simplexInstance(3).noise2f(x / 160f, y / 160f));
 
-            // 群系边缘：border（本群系权重 0..1）→ 高度缓坡拉回平地 68
-            float edge = Math.min(1f, Math.max(0f, border * 2f));
-            edge = edge * edge * (3f - 2f * edge);
-            h = 68f + (h - 68f) * edge;
+            float h = 68f + prof * AMP * heightMod;
+
+            // 细节
+            h += blendedHillHeight(rtgWorld.simplexInstance(2).noise2f(x / 37f, y / 37f), 0.2f) * 2f;
 
             return riverized(h, river);
         }
