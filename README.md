@@ -15,7 +15,7 @@
 | T02 | 川中丘陵 | `minecraft:sichuan_hills` |
 
 ## 状态
-0.2.2：T02 装饰委托原版森林群系（Biomes.FOREST.decorate）—— 橡树/白桦/大橡树 + 花；0.2.1：T02 川中丘陵改成「小而纵深、嵌在平原/森林里」（weight 2）——尖丘 + 半山腰平地；0.2.0：0.1.8：T01 地形 v5——450 格 ridged 骨架（主岭 + 分叉支脉）+ 0.1.5 平方剖面 + 窄平台（~18 格）+ 更宽谷底（68→~83，不低海平面）+ 边缘 border 缓坡；weight 50。见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)。
+0.2.3：T02 装饰改用 RTG 森林那套（useTreeManager + DecoCollectionForestTrees + DecoCollectionForest + Biomes.FOREST.decorate）；0.2.2：0.2.1：T02 川中丘陵改成「小而纵深、嵌在平原/森林里」（weight 2）——尖丘 + 半山腰平地；0.2.0：0.1.8：T01 地形 v5——450 格 ridged 骨架（主岭 + 分叉支脉）+ 0.1.5 平方剖面 + 窄平台（~18 格）+ 更宽谷底（68→~83，不低海平面）+ 边缘 border 缓坡；weight 50。见 [docs/china-terrain-plan.md](docs/china-terrain-plan.md)。
 
 ## 许可证
 **RTGP-ChinaTerrain License 1.1（RTGPCT-1.1）** —— GPL-3.0 骨架 + Section 2a Excluded Parties。

@@ -12,6 +12,8 @@ import rtg.api.config.BiomeConfig;
 import rtg.api.util.noise.SimplexNoise;
 import rtg.api.world.RTGWorld;
 import rtg.api.world.biome.RealisticBiomeBase;
+import rtg.api.world.deco.collection.DecoCollectionForest;
+import rtg.api.world.deco.collection.trees.DecoCollectionForestTrees;
 import rtg.api.world.surface.SurfaceBase;
 import rtg.api.world.terrain.TerrainBase;
 import rtgchinaterrain.ChinaBiomeInit;
@@ -48,7 +50,16 @@ public class RealisticBiomeChinaSichuanHills extends RealisticBiomeBase {
 
     @Override
     public void initDecos() {
-        // T02 第一版：先看地形（装饰待定）。
+        // 0.2.3：照 RTG 的森林（RealisticBiomeVanillaForest）——
+        // useTreeManager + DecoCollectionForestTrees（RTG 树）+ DecoCollectionForest（其它 deco）
+        this.useTreeManager();
+        this.treeGenerator = new DecoCollectionForestTrees(this.getConfig());
+        this.addDecoCollection(new DecoCollectionForest(this.getConfig()));
+    }
+
+    @Override
+    public boolean allowVanillaTrees() {
+        return false;
     }
 
     /**
