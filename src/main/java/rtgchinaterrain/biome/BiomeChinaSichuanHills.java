@@ -1,7 +1,12 @@
 package rtgchinaterrain.biome;
 
+import java.util.Random;
+
+import net.minecraft.init.Biomes;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
 /**
@@ -10,7 +15,8 @@ import net.minecraft.world.biome.Biome;
  * <p>注册名同样用 minecraft: 命名空间（原因同 T01：RTG 的 RealisticBiomeBase.getConfigFile()
  * 只认 ModCompat.Mods 枚举里的命名空间）。
  * 亚热带湿润（温度 0.8 / 降雨 0.6）；小而纵深的群系（嵌在平原/森林里），
- * 山较尖 + 半山腰平地；植物照平原/森林的自然装饰（vanilla BiomeDecorator）。
+ * 山较尖 + 半山腰平地。0.2.2：装饰直接借原版森林群系（Biomes.FOREST.decorate）——
+ * 树=森林同款（橡树 / 白桦 / 偶尔大橡树）+ 花 + 草。
  */
 public class BiomeChinaSichuanHills extends Biome {
 
@@ -34,5 +40,17 @@ public class BiomeChinaSichuanHills extends Biome {
         this.decorator.deadBushPerChunk = 0;
         this.decorator.cactiPerChunk = 0;
         this.spawnableCreatureList.clear();
+    }
+
+    /**
+     * 0.2.2：装饰直接借原版森林群系（Biomes.FOREST.decorate）。
+     *
+     * <p>玩家反馈：T02 的树太单一（只有橡树/大橡树）、太小太稀、没有花 ——
+     * 直接调森林的 decorate()，树用森林的 getRandomTreeFeature（橡树/白桦/大橡树混搭），
+     * 花、草、双植也和森林一样。
+     */
+    @Override
+    public void decorate(World worldIn, Random rand, BlockPos pos) {
+        Biomes.FOREST.decorate(worldIn, rand, pos);
     }
 }
