@@ -63,14 +63,16 @@ public class RealisticBiomeChinaSichuanHills extends RealisticBiomeBase {
     }
 
     /**
-     * T02 川中丘陵地形（0.2.1）：小而纵深的群系（嵌在平原/森林里）——不做边缘打磨。
-     * 山比较尖（不是刀片山）、半山腰有平地：
+     * T02 川中丘陵地形（0.2.4）：小而纵深的群系（嵌在平原/森林里）——不做边缘打磨。
+     * 山比较尖（不是刀片山）、<b>两层平地</b>（0.2.4 起，原来只有一层）：
      *
      * <p>剖面（丘陵噪声 n ∈ 0..1）：
      * <ul>
-     *   <li>0.22~0.52：缓坡上升（山脚 → 半山腰）</li>
-     *   <li>0.52~0.68：<b>半山腰的平地</b>（平台）</li>
-     *   <li>0.68~0.86：再上升到<b>尖峰</b>（smoothstep，非刀锋）</li>
+     *   <li>0.20~0.42：缓坡上升到<b>第一层平地</b>（prof 0.30）</li>
+     *   <li>0.42~0.50：第一层平地（平台）</li>
+     *   <li>0.50~0.66：上升到<b>第二层平地</b>（prof 0.65）</li>
+     *   <li>0.66~0.72：第二层平地（平台）</li>
+     *   <li>0.72~0.86：再上升到<b>尖峰</b>（smoothstep，非刀锋）</li>
      * </ul>
      * 幅度：raw 68 → ~105（放大后 83 → ~233 格）。
      */
@@ -89,10 +91,12 @@ public class RealisticBiomeChinaSichuanHills extends RealisticBiomeBase {
             n += 0.10f * rtgWorld.simplexInstance(1).noise2f(x / 26f, y / 26f);
             n = Math.min(1f, Math.max(0f, n));
 
-            // 半山腰平台：a = 山脚→半山腰，b = 半山腰→尖峰
-            final float a = smoothstep(0.22f, 0.52f, n);
-            final float b = smoothstep(0.68f, 0.86f, n);
-            final float prof = 0.42f * a + 0.58f * b;
+            // 0.2.4：两层平地（台地）—— 山脚 → 第一层 → 第二层 → 尖峰
+            //   a: 山脚 → 第一层平地（prof 0.30）；b: → 第二层（0.65）；c: → 尖峰（1.0）
+            final float a = smoothstep(0.20f, 0.42f, n);
+            final float b = smoothstep(0.50f, 0.66f, n);
+            final float c = smoothstep(0.72f, 0.86f, n);
+            final float prof = 0.30f * a + 0.35f * b + 0.35f * c;
 
             // 每座丘高度略有起伏（0.75..1.25）
             final float heightMod = 0.75f + 0.5f * (0.5f + 0.5f * rtgWorld.simplexInstance(3).noise2f(x / 160f, y / 160f));
