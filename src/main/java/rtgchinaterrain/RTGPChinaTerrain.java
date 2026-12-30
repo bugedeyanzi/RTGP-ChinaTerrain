@@ -21,7 +21,7 @@ public class RTGPChinaTerrain {
 
     public static final String MODID = "rtgchinaterrain";
     public static final String NAME = "RTGP-ChinaTerrain";
-    public static final String VERSION = "0.1.8";
+    public static final String VERSION = "0.1.9";
 
     /** 需要的最低 RTGP-SkyRailway 版本。 */
     public static final String MIN_RTG_VERSION = "0.6.6";

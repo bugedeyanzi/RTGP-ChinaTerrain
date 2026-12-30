@@ -14,6 +14,8 @@ import rtg.api.util.noise.SimplexNoise;
 import rtg.api.world.RTGWorld;
 import rtg.api.world.biome.RealisticBiomeBase;
 import rtg.api.world.deco.DecoWorldGen;
+import rtg.api.world.deco.collection.DecoCollectionTaiga;
+import rtg.api.world.deco.collection.trees.DecoCollectionTaigaTrees;
 import rtg.api.world.gen.feature.WorldGenLayers;
 import rtg.api.world.surface.SurfaceBase;
 import rtg.api.world.terrain.TerrainBase;
@@ -52,6 +54,12 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
 
     @Override
     public void initDecos() {
+        // 0.1.9：树换成 RTG 的 Taiga 那套（照 RealisticBiomeVanillaTaiga）——
+        // useTreeManager + DecoCollectionTaigaTrees（RTG 云杉树）+ DecoCollectionTaiga（其它 deco）
+        this.useTreeManager();
+        this.treeGenerator = new DecoCollectionTaigaTrees(this.getConfig());
+        this.addDecoCollection(new DecoCollectionTaiga(this.getConfig(), 10f));
+
         // 0.1.5：云杉林下「铺点雪」—— WorldGenLayers 从空中往下丢雪层（只落在草/土上，scatter=4 → 约 25%）
         final WorldGenLayers snow = new WorldGenLayers(
             Blocks.SNOW_LAYER.getDefaultState(),
@@ -60,6 +68,11 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
             /* layerRange */ 3,
             /* scatter */ 4);
         this.addDeco(new DecoWorldGen(snow).setLoops(2).setChance(1));
+    }
+
+    @Override
+    public boolean allowVanillaTrees() {
+        return false;
     }
 
     /**
@@ -127,7 +140,8 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
             h += blendedHillHeight(rtgWorld.simplexInstance(2).noise2f(x / 37f, y / 37f), 0.2f) * 2f;
 
             // 群系边缘：border（本群系权重 0..1）→ 高度缓坡拉回平地 68
-            float edge = Math.min(1f, Math.max(0f, border * 2f));
+            // 0.1.9：系数 2→5，边缘 fade 收窄（只在最靠边的地方淡出，不再出现一大片平云杉林）
+            float edge = Math.min(1f, Math.max(0f, border * 5f));
             edge = edge * edge * (3f - 2f * edge);
             h = 68f + (h - 68f) * edge;
 

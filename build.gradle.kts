@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "org.rtgchinaterrain"
-version = "0.1.8"
+version = "0.1.9"
 
 base {
     archivesName.set("RTGP-ChinaTerrain-1.12.2")
