@@ -20,6 +20,7 @@ import rtg.api.world.gen.feature.WorldGenLayers;
 import rtg.api.world.surface.SurfaceBase;
 import rtg.api.world.terrain.TerrainBase;
 import rtgchinaterrain.ChinaBiomeInit;
+import rtgchinaterrain.deco.DecoChinaHengduanDecor;
 
 /**
  * T01「横断山脉」的 RTG 包装（RTGP-ChinaTerrain 0.1.0）。
@@ -68,6 +69,9 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
             /* layerRange */ 3,
             /* scatter */ 4);
         this.addDeco(new DecoWorldGen(snow).setLoops(2).setChance(1));
+
+        // 0.1.15：山上装饰（点缀）—— BOP 灌木 + 巨石 + 随机灰化土单块
+        this.addDeco(new DecoChinaHengduanDecor());
     }
 
     @Override

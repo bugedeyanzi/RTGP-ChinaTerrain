@@ -3,7 +3,7 @@
     "modid": "rtgchinaterrain",
     "name": "RTGP-ChinaTerrain",
     "description": "RTGP-SkyRailway 的中国地貌扩展群系（T01 横断山脉 等）。",
-    "version": "0.1.14",
+    "version": "0.1.15",
     "mcversion": "1.12.2",
     "url": "https://github.com/bugedeyanzi/RTGP-ChinaTerrain",
     "authorList": ["bugedeyanzi"],
