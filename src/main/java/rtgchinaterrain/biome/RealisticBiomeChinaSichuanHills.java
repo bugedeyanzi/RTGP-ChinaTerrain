@@ -13,10 +13,10 @@ import rtg.api.util.noise.SimplexNoise;
 import rtg.api.world.RTGWorld;
 import rtg.api.world.biome.RealisticBiomeBase;
 import rtg.api.world.deco.collection.DecoCollectionForest;
-import rtg.api.world.deco.collection.trees.DecoCollectionForestTrees;
 import rtg.api.world.surface.SurfaceBase;
 import rtg.api.world.terrain.TerrainBase;
 import rtgchinaterrain.ChinaBiomeInit;
+import rtgchinaterrain.deco.DecoChinaSichuanTrees;
 
 /**
  * T02「川中丘陵」的 RTG 包装（RTGP-ChinaTerrain 0.2.0）。
@@ -50,10 +50,9 @@ public class RealisticBiomeChinaSichuanHills extends RealisticBiomeBase {
 
     @Override
     public void initDecos() {
-        // 0.2.3：照 RTG 的森林（RealisticBiomeVanillaForest）——
-        // useTreeManager + DecoCollectionForestTrees（RTG 树）+ DecoCollectionForest（其它 deco）
-        this.useTreeManager();
-        this.treeGenerator = new DecoCollectionForestTrees(this.getConfig());
+        // 0.2.5：树改由 DecoChinaSichuanTrees 按权重混种（原版森林树 30 + BOP 树/竹 70）——
+        // 不再用 RTG 的 DecoCollectionForestTrees（树）；只留 DecoCollectionForest 的花
+        this.addDeco(new DecoChinaSichuanTrees());
         this.addDecoCollection(new DecoCollectionForest(this.getConfig()));
     }
 
