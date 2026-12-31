@@ -82,7 +82,7 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
      *   <li><b>支脉</b>：旋转 ~35° 的第二套 ridged 骨架（尺度小一号）；</li>
      *   <li>取两者较小值 → 主岭与支脉<b>相交成角</b>、连成网；</li>
      *   <li>山/谷 ≈ 对半（R1=0.60，≈54% 面积 prof>0.5）；</li>
-     *   <li>谷底用 RTG 河流系统（ALLOW_RIVERS=true → riverized）；</li>
+     *   <li>谷底用 RTG 河流系统（ALLOW_RIVERS=true → riverized；0.1.11 起按 prof 加权，只在谷底切、不切山）；</li>
      *   <li>去掉 border 边缘 fade —— 边缘也是岭谷。</li>
      * </ul>
      */
@@ -158,7 +158,22 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
 
             // 0.1.10: 去掉 border 边缘 fade —— 边缘也是岭谷
 
-            return riverized(h, river);
+            // 0.1.11: 河只在谷底切 —— 按 prof 加权：
+            // 谷底（prof≤0.02）全量 riverized，prof≥0.20 完全不切（不许切山）
+            final float riverH = riverized(h, river);
+            final float riverW = 1f - smoothstep(0.02f, 0.20f, prof);
+            return h + (riverH - h) * riverW;
+        }
+
+        private static float smoothstep(float a, float b, float v) {
+            if (v <= a) {
+                return 0f;
+            }
+            if (v >= b) {
+                return 1f;
+            }
+            final float s = (v - a) / (b - a);
+            return s * s * (3f - 2f * s);
         }
     }
 
