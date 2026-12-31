@@ -26,8 +26,9 @@ import rtg.api.world.deco.DecoBase;
 /**
  * T02 川中丘陵 · 0.2.5 树种混交 deco。
  *
- * <p>按权重混：原版森林树（橡树 / 白桦 / 大橡树）30，BOP 树 70：
- * pine 15 / fir 5 / maple 10 / cherry 8 / willow 7 / eucalyptus 8 / jacaranda 5 / redwood 2 / bamboo 10。
+ * <p>0.2.6 精简：原版森林树（橡树 / 白桦 / 大橡树）52 + BOP 只留 3 种：
+ * maple（枫）17 / cherry（樱花）14 / bamboo（竹）17。
+ * （0.2.5 的 pine/fir/willow/eucalyptus/jacaranda/redwood 都删了——混得太杂不好看。）
  *
  * <p>BOP 是软联动：没装 BOP 就全部退回原版森林树。
  * BOP 的树直接调用它树苗方块的 public generateTree(...)（反射），不用把树苗放进世界。
@@ -37,12 +38,12 @@ public class DecoChinaSichuanTrees extends DecoBase {
     /** 每区块尝试放几棵树 */
     private static final int ATTEMPTS = 10;
 
-    /** 原版森林树权重（合计 30） */
-    private static final int VANILLA_WEIGHT = 30;
+    /** 原版森林树权重（合计 52；= 原 30/58 归一化） */
+    private static final int VANILLA_WEIGHT = 52;
 
-    /** BOP 树种 + 权重（合计 70） */
-    private static final String[] BOP_SPECIES = {"pine", "fir", "maple", "cherry", "willow", "eucalyptus", "jacaranda", "redwood", "bamboo"};
-    private static final int[] BOP_WEIGHTS = {15, 5, 10, 8, 7, 8, 5, 2, 10};
+    /** BOP 树种 + 权重（合计 48；0.2.6 精简后只留 3 种） */
+    private static final String[] BOP_SPECIES = {"maple", "cherry", "bamboo"};
+    private static final int[] BOP_WEIGHTS = {17, 14, 17};
 
     /** BOP 树苗 state（lazy） */
     private static volatile boolean bopInit = false;
@@ -98,7 +99,7 @@ public class DecoChinaSichuanTrees extends DecoBase {
                 return s;
             }
         }
-        return "pine";
+        return "maple";
     }
 
     /** 原版森林同款：Biomes.FOREST.getRandomTreeFeature → 橡树 / 白桦 / 偶尔大橡树 */
