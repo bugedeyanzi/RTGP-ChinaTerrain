@@ -76,6 +76,19 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
     }
 
     /**
+     * 0.1.13：不让 RTG 在 generateNoise 之后再切一刀。
+     *
+     * <p>newrNoise 会在 generateNoise 返回后调 erodedNoise(river, border, terrainNoise)，
+     * 它不看我们在 generateNoise 里按 prof 加权的「只在谷底切河」限制 → 会把山再次劈开
+     * （0.1.12 的垂直大峡谷、底下还没河，就是它干的）。这里直接原样返回：
+     * 河只由我们自己的 riverized（按 prof 加权、只在谷底）来切。
+     */
+    @Override
+    public float erodedNoise(RTGWorld rtgWorld, int x, int y, float river, float border, float biomeHeight) {
+        return biomeHeight;
+    }
+
+    /**
      * T01 横断地形（0.1.10）：
      * <ul>
      *   <li><b>主岭</b>：南北长轴（NS 拉伸 3.6）的 ridged 骨架；</li>
