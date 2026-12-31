@@ -99,8 +99,20 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
         private static final float BRANCH_ANGLE = 0.62f;
         private static final float BRANCH_COS = (float) Math.cos(BRANCH_ANGLE);
         private static final float BRANCH_SIN = (float) Math.sin(BRANCH_ANGLE);
-        private static final float BRANCH_SPAN = 320f;
+        private static final float BRANCH_SPAN = 260f;   // 0.1.12: 320→260（支脉更密）
         private static final float BRANCH_STRETCH = 2.6f;
+
+        /** 第二条支脉：-35°（0.1.12：三套脊线一起织成网 → 分支多又连上） */
+        private static final float BRANCH2_ANGLE = -0.62f;
+        private static final float BRANCH2_COS = (float) Math.cos(BRANCH2_ANGLE);
+        private static final float BRANCH2_SIN = (float) Math.sin(BRANCH2_ANGLE);
+        private static final float BRANCH2_SPAN = 300f;
+        private static final float BRANCH2_STRETCH = 2.6f;
+
+        /** 0.1.12：额外河网（cellular 格距，越小河越多；RTG 河 ~975） */
+        private static final double EXTRA_RIVER_SEP = 700d;
+        /** 额外河网的河宽阈值（borderDistance） */
+        private static final float EXTRA_RIVER_WIDTH = 0.032f;
 
         /** 窄平台：|n| ≤ 0.02 */
         private static final float CREST_R0 = 0.02f;
@@ -128,8 +140,15 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
                 bx / BRANCH_SPAN,
                 by / (BRANCH_SPAN * BRANCH_STRETCH)));
 
-            // ---- 并：取较小值 → 两套脊线相交成角 ----
-            final float r = Math.min(rMain, rBranch);
+            // ---- 第二条支脉：-35° 的 ridged 骨架（0.1.12）----
+            final float cx = x * BRANCH2_COS + y * BRANCH2_SIN;
+            final float cy = -x * BRANCH2_SIN + y * BRANCH2_COS;
+            final float rBranch2 = Math.abs(rtgWorld.simplexInstance(6).noise2f(
+                cx / BRANCH2_SPAN,
+                cy / (BRANCH2_SPAN * BRANCH2_STRETCH)));
+
+            // ---- 并：取较小值 → 三套脊线相交成角、连成网 ----
+            final float r = Math.min(Math.min(rMain, rBranch), rBranch2);
 
             // 剖面：窄平台 → 0.1.5 同款平方坡 → 谷底
             final float prof;
@@ -158,9 +177,18 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
 
             // 0.1.10: 去掉 border 边缘 fade —— 边缘也是岭谷
 
+            // 0.1.12: 额外河网（T01 专用）—— 用 RTGWorld 的 cellular 噪声（1 号实例；RTG 自己的河用 0 号）
+            // 格距 700（RTG 河 ~975）→ 河更多、分支更多；仍然只在谷底切（下面 riverW 管着）
+            final double bd = rtgWorld.cellularInstance(1).eval2D(x / EXTRA_RIVER_SEP, y / EXTRA_RIVER_SEP).borderDistance();
+            float riverEff = river;
+            if (bd < EXTRA_RIVER_WIDTH) {
+                final float extraRiver = (float) (bd / EXTRA_RIVER_WIDTH);   // 0=河心 → 1=河边
+                riverEff = Math.min(riverEff, extraRiver);
+            }
+
             // 0.1.11: 河只在谷底切 —— 按 prof 加权：
             // 谷底（prof≤0.02）全量 riverized，prof≥0.20 完全不切（不许切山）
-            final float riverH = riverized(h, river);
+            final float riverH = riverized(h, riverEff);
             final float riverW = 1f - smoothstep(0.02f, 0.20f, prof);
             return h + (riverH - h) * riverW;
         }
