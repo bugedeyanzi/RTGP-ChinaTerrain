@@ -32,8 +32,20 @@ RTGP-ChinaTerrain = RTGP-SkyRailway 的**扩展 mod**（独立仓库、独立 mo
 - [x] 扩展 mod 骨架（RetroFuturaGradle，依赖 RTGP-SkyRailway ≥ 0.6.6 / `rtg`（0.6.6 起含 >255 修复；启动时检查版本），modid `rtgchinaterrain`）
 - [x] T01 横断岭谷（0.1.8，`minecraft:hengduan_mountains`）
 - [x] T02 川中丘陵（0.2.4，`minecraft:sichuan_hills`）
-- ~~T03–T09~~ **不做**（2026-12-31 定：① 不好做；② 其中有些已经有了）
+- ~~T03–T09~~ **不做**（详见下方「T03–T09 为什么不做了」）
 - [ ] T10 …T16
+
+## T03–T09 为什么不做了
+
+| 编号 | 为什么不做 |
+|---|---|
+| T03 川东平行岭谷 | 原 RTGP 就能做到 |
+| T04 云贵喀斯特 | 原 RTGP 就能做到 |
+| T05 黄土高原 | 恶地（Badlands）群系就是（可经 RTGP 微调，或干脆不调） |
+| T06 青藏高原 | 得做得很大 → 不好做（不做） |
+| T07 西北沙丘 | 恶地（Badlands）群系就是（可经 RTGP 微调，或干脆不调） |
+| T08 雅丹 | 恶地（Badlands）群系就是（可经 RTGP 微调，或干脆不调） |
+| T09 丹霞 | 恶地（Badlands）群系就是（可经 RTGP 微调，或干脆不调） |
 
 ## 做法（待细化）
 
