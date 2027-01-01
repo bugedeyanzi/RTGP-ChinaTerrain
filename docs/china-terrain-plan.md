@@ -30,7 +30,7 @@ RTGP-ChinaTerrain = RTGP-SkyRailway 的**扩展 mod**（独立仓库、独立 mo
 
 - [x] 仓库起步：LICENSE（RTGP-ChinaTerrain License 1.1 / RTGPCT-1.1）、README、本计划
 - [x] 扩展 mod 骨架（RetroFuturaGradle，依赖 RTGP-SkyRailway ≥ 0.6.6 / `rtg`（0.6.6 起含 >255 修复；启动时检查版本），modid `rtgchinaterrain`）
-- [x] T01 横断岭谷（0.1.8，`minecraft:hengduan_mountains`）
+- [x] T01 横断岭谷（0.1.15 / 0.2.7 并入主线，`minecraft:hengduan_mountains`）
 - [x] T02 川中丘陵（0.2.6，`minecraft:sichuan_hills`）
 - ~~T03–T09~~ **不做**（详见下方「T03–T09 为什么不做了」）
 - [ ] T10 …T16

@@ -14,10 +14,13 @@ import rtg.api.util.noise.SimplexNoise;
 import rtg.api.world.RTGWorld;
 import rtg.api.world.biome.RealisticBiomeBase;
 import rtg.api.world.deco.DecoWorldGen;
+import rtg.api.world.deco.collection.DecoCollectionTaiga;
+import rtg.api.world.deco.collection.trees.DecoCollectionTaigaTrees;
 import rtg.api.world.gen.feature.WorldGenLayers;
 import rtg.api.world.surface.SurfaceBase;
 import rtg.api.world.terrain.TerrainBase;
 import rtgchinaterrain.ChinaBiomeInit;
+import rtgchinaterrain.deco.DecoChinaHengduanDecor;
 
 /**
  * T01「横断山脉」的 RTG 包装（RTGP-ChinaTerrain 0.1.0）。
@@ -34,7 +37,7 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
 
     @Override
     public void initConfig() {
-        this.getConfig().ALLOW_RIVERS.set(false);
+        this.getConfig().ALLOW_RIVERS.set(true);   // 0.1.10: 打开 RTG 河流系统 → riverized 在谷底切河
         this.getConfig().ALLOW_SCENIC_LAKES.set(false);
         this.getConfig().addProperty(this.getConfig().SURFACE_MIX_BLOCK).set("");
         this.getConfig().addProperty(this.getConfig().SURFACE_MIX_FILLER_BLOCK).set("");
@@ -52,6 +55,12 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
 
     @Override
     public void initDecos() {
+        // 0.1.9：树换成 RTG 的 Taiga 那套（照 RealisticBiomeVanillaTaiga）——
+        // useTreeManager + DecoCollectionTaigaTrees（RTG 云杉树）+ DecoCollectionTaiga（其它 deco）
+        this.useTreeManager();
+        this.treeGenerator = new DecoCollectionTaigaTrees(this.getConfig());
+        this.addDecoCollection(new DecoCollectionTaiga(this.getConfig(), 10f));
+
         // 0.1.5：云杉林下「铺点雪」—— WorldGenLayers 从空中往下丢雪层（只落在草/土上，scatter=4 → 约 25%）
         final WorldGenLayers snow = new WorldGenLayers(
             Blocks.SNOW_LAYER.getDefaultState(),
@@ -60,29 +69,71 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
             /* layerRange */ 3,
             /* scatter */ 4);
         this.addDeco(new DecoWorldGen(snow).setLoops(2).setChance(1));
+
+        // 0.1.15：山上装饰（点缀）—— BOP 灌木 + 巨石 + 随机灰化土单块
+        this.addDeco(new DecoChinaHengduanDecor());
+    }
+
+    @Override
+    public boolean allowVanillaTrees() {
+        return false;
     }
 
     /**
-     * T01 横断地形（0.1.8）：0.1.7 的 ridged 骨架（450 格）+ 0.1.5 的「平方」剖面，
-     * 改窄平台（10~20 格）+ 更宽的谷底。
+     * 0.1.13：不让 RTG 在 generateNoise 之后再切一刀。
      *
-     * <p>玩家反馈 0.1.7：山体太大可以留（450 格不还），但 90 格宽的脊顶平台又成平地了，
-     * 只要 0.1.5 那种山形。0.1.8：脊顶平台压到 ~18 格（|n|≤0.02），
-     * 剖面改回 0.1.5 的平方形状（坡度同 0.1.5），坡脚提前到 |n|≥0.60 → 谷底比 0.1.5 宽；
-     * 谷底 68（放大后 ~83，不再压到海平面以下）；高度/细节/边缘缓坡同前。
+     * <p>newrNoise 会在 generateNoise 返回后调 erodedNoise(river, border, terrainNoise)，
+     * 它不看我们在 generateNoise 里按 prof 加权的「只在谷底切河」限制 → 会把山再次劈开
+     * （0.1.12 的垂直大峡谷、底下还没河，就是它干的）。这里直接原样返回：
+     * 河只由我们自己的 riverized（按 prof 加权、只在谷底）来切。
+     */
+    @Override
+    public float erodedNoise(RTGWorld rtgWorld, int x, int y, float river, float border, float biomeHeight) {
+        return biomeHeight;
+    }
+
+    /**
+     * T01 横断地形（0.1.10）：
+     * <ul>
+     *   <li><b>主岭</b>：南北长轴（NS 拉伸 3.6）的 ridged 骨架；</li>
+     *   <li><b>支脉</b>：旋转 ~35° 的第二套 ridged 骨架（尺度小一号）；</li>
+     *   <li>取两者较小值 → 主岭与支脉<b>相交成角</b>、连成网；</li>
+     *   <li>山/谷 ≈ 对半（R1=0.60，≈54% 面积 prof>0.5）；</li>
+     *   <li>谷底用 RTG 河流系统（ALLOW_RIVERS=true → riverized；0.1.11 起按 prof 加权，只在谷底切、不切山）；</li>
+     *   <li>去掉 border 边缘 fade —— 边缘也是岭谷。</li>
+     * </ul>
      */
     public static class TerrainChinaHengduan extends TerrainBase {
 
-        /** ridged 骨架的尺度（格）—— 0.1.7 的 450，不变 */
+        /** 主岭骨架尺度（格） */
         private static final float RIDGE_SPAN = 450f;
-        /** 南北向拉伸（让岭大致南北走向） */
-        private static final float NS_STRETCH = 2.4f;
+        /** 南北向拉伸（主岭长轴） */
+        private static final float NS_STRETCH = 3.6f;
         /** 走向摆动幅度（格） */
         private static final float SWAY = 120f;
 
-        /** 窄平台：|n| ≤ 0.02 的部分（约 18 格宽） */
+        /** 支脉：与主岭夹角 ~35° */
+        private static final float BRANCH_ANGLE = 0.62f;
+        private static final float BRANCH_COS = (float) Math.cos(BRANCH_ANGLE);
+        private static final float BRANCH_SIN = (float) Math.sin(BRANCH_ANGLE);
+        private static final float BRANCH_SPAN = 260f;   // 0.1.12: 320→260（支脉更密）
+        private static final float BRANCH_STRETCH = 2.6f;
+
+        /** 第二条支脉：-35°（0.1.12：三套脊线一起织成网 → 分支多又连上） */
+        private static final float BRANCH2_ANGLE = -0.62f;
+        private static final float BRANCH2_COS = (float) Math.cos(BRANCH2_ANGLE);
+        private static final float BRANCH2_SIN = (float) Math.sin(BRANCH2_ANGLE);
+        private static final float BRANCH2_SPAN = 300f;
+        private static final float BRANCH2_STRETCH = 2.6f;
+
+        /** 0.1.12：额外河网（cellular 格距，越小河越多；RTG 河 ~975） */
+        private static final double EXTRA_RIVER_SEP = 700d;
+        /** 额外河网的河宽阈值（borderDistance） */
+        private static final float EXTRA_RIVER_WIDTH = 0.032f;
+
+        /** 窄平台：|n| ≤ 0.02 */
         private static final float CREST_R0 = 0.02f;
-        /** 坡脚：|n| ≥ 0.60 → 谷底（比 0.1.5 宽） */
+        /** 坡脚：|n| ≥ 0.60 → 谷底 */
         private static final float CREST_R1 = 0.60f;
 
         public TerrainChinaHengduan() {
@@ -93,15 +144,30 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
 
             final SimplexNoise sn = rtgWorld.simplexInstance(0);
 
-            // 走向摆动 + 南北拉长
+            // ---- 主岭：南北长轴 ----
             final float sway = sn.noise2f(x / 1200f, y / 1200f) * SWAY;
-            final float u = (x + sway) / RIDGE_SPAN;
-            final float v = y / (RIDGE_SPAN * NS_STRETCH);
+            final float rMain = Math.abs(sn.noise2f(
+                (x + sway) / RIDGE_SPAN,
+                y / (RIDGE_SPAN * NS_STRETCH)));
 
-            // ridged 骨架：|n| = 0 处是脊线（零线连成网 → 主岭 + 分叉支脉相连）
-            final float r = Math.abs(sn.noise2f(u, v));
+            // ---- 支脉：旋转 35° 的 ridged 骨架 ----
+            final float bx = x * BRANCH_COS + y * BRANCH_SIN;
+            final float by = -x * BRANCH_SIN + y * BRANCH_COS;
+            final float rBranch = Math.abs(rtgWorld.simplexInstance(5).noise2f(
+                bx / BRANCH_SPAN,
+                by / (BRANCH_SPAN * BRANCH_STRETCH)));
 
-            // 剖面：窄平台 → 0.1.5 同款平方坡 → 谷底（0）
+            // ---- 第二条支脉：-35° 的 ridged 骨架（0.1.12）----
+            final float cx = x * BRANCH2_COS + y * BRANCH2_SIN;
+            final float cy = -x * BRANCH2_SIN + y * BRANCH2_COS;
+            final float rBranch2 = Math.abs(rtgWorld.simplexInstance(6).noise2f(
+                cx / BRANCH2_SPAN,
+                cy / (BRANCH2_SPAN * BRANCH2_STRETCH)));
+
+            // ---- 并：取较小值 → 三套脊线相交成角、连成网 ----
+            final float r = Math.min(Math.min(rMain, rBranch), rBranch2);
+
+            // 剖面：窄平台 → 0.1.5 同款平方坡 → 谷底
             final float prof;
             if (r <= CREST_R0) {
                 prof = 1f;
@@ -115,7 +181,7 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
             // 沿脊线的峰谷起伏（0..1）
             final float peak = 0.5f + 0.5f * rtgWorld.simplexInstance(3).noise2f(x / 300f, y / 300f);
 
-            // 0.1.5 同款：谷底 68 → 脊顶 98..130（raw）
+            // 谷底 68 → 脊顶 98..130（raw）
             float h = 68f + prof * (30f + 32f * peak);
 
             // 第二层小脊（更碎），给山体加锯齿
@@ -126,12 +192,33 @@ public class RealisticBiomeChinaHengduan extends RealisticBiomeBase {
             h += blendedHillHeight(rtgWorld.simplexInstance(1).noise2f(x / 90f, y / 90f), 0.2f) * 4f;
             h += blendedHillHeight(rtgWorld.simplexInstance(2).noise2f(x / 37f, y / 37f), 0.2f) * 2f;
 
-            // 群系边缘：border（本群系权重 0..1）→ 高度缓坡拉回平地 68
-            float edge = Math.min(1f, Math.max(0f, border * 2f));
-            edge = edge * edge * (3f - 2f * edge);
-            h = 68f + (h - 68f) * edge;
+            // 0.1.10: 去掉 border 边缘 fade —— 边缘也是岭谷
 
-            return riverized(h, river);
+            // 0.1.12: 额外河网（T01 专用）—— 用 RTGWorld 的 cellular 噪声（1 号实例；RTG 自己的河用 0 号）
+            // 格距 700（RTG 河 ~975）→ 河更多、分支更多；仍然只在谷底切（下面 riverW 管着）
+            final double bd = rtgWorld.cellularInstance(1).eval2D(x / EXTRA_RIVER_SEP, y / EXTRA_RIVER_SEP).borderDistance();
+            float riverEff = river;
+            if (bd < EXTRA_RIVER_WIDTH) {
+                final float extraRiver = (float) (bd / EXTRA_RIVER_WIDTH);   // 0=河心 → 1=河边
+                riverEff = Math.min(riverEff, extraRiver);
+            }
+
+            // 0.1.11: 河只在谷底切 —— 按 prof 加权：
+            // 谷底（prof≤0.02）全量 riverized，prof≥0.20 完全不切（不许切山）
+            final float riverH = riverized(h, riverEff);
+            final float riverW = 1f - smoothstep(0.02f, 0.20f, prof);
+            return h + (riverH - h) * riverW;
+        }
+
+        private static float smoothstep(float a, float b, float v) {
+            if (v <= a) {
+                return 0f;
+            }
+            if (v >= b) {
+                return 1f;
+            }
+            final float s = (v - a) / (b - a);
+            return s * s * (3f - 2f * s);
         }
     }
 
