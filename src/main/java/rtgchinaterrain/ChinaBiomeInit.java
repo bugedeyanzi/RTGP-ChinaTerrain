@@ -8,8 +8,10 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import rtg.api.RTGAPI;
+import rtgchinaterrain.biome.BiomeChinaChuandong;
 import rtgchinaterrain.biome.BiomeChinaHengduan;
 import rtgchinaterrain.biome.BiomeChinaSichuanHills;
+import rtgchinaterrain.biome.RealisticBiomeChinaChuandong;
 import rtgchinaterrain.biome.RealisticBiomeChinaHengduan;
 import rtgchinaterrain.biome.RealisticBiomeChinaSichuanHills;
 
@@ -28,6 +30,9 @@ public final class ChinaBiomeInit {
 
     /** T02 川中丘陵。 */
     public static Biome SICHUAN_HILLS;
+
+    /** T03 川东平行岭谷。 */
+    public static Biome CHUANDONG;
 
     private ChinaBiomeInit() {
     }
@@ -64,6 +69,21 @@ public final class ChinaBiomeInit {
             BiomeDictionary.Type.PLAINS);
         // 0.2.0: T02 川中丘陵
         LOGGER.info("[RTGP-ChinaTerrain] registered biome {} (id={})", SICHUAN_HILLS.getRegistryName(), id2);
+
+        // ---- T03 川东平行岭谷 ----
+        CHUANDONG = new BiomeChinaChuandong();
+        ForgeRegistries.BIOMES.register(CHUANDONG);
+
+        final int id3 = Biome.getIdForBiome(CHUANDONG);
+
+        // 亚热带湿润 → WARM 池；0.3.0: weight 10（中等大小）
+        BiomeManager.addBiome(BiomeManager.BiomeType.WARM, new BiomeManager.BiomeEntry(CHUANDONG, 10));
+
+        BiomeDictionary.addTypes(CHUANDONG,
+            BiomeDictionary.Type.MOUNTAIN,
+            BiomeDictionary.Type.HILLS);
+
+        LOGGER.info("[RTGP-ChinaTerrain] registered biome {} (id={})", CHUANDONG.getRegistryName(), id3);
     }
 
     public static void postInit() {
@@ -74,6 +94,10 @@ public final class ChinaBiomeInit {
         if (SICHUAN_HILLS != null) {
             RTGAPI.addRTGBiomes(new RealisticBiomeChinaSichuanHills());
             LOGGER.info("[RTGP-ChinaTerrain] added RealisticBiome for {}", SICHUAN_HILLS.getRegistryName());
+        }
+        if (CHUANDONG != null) {
+            RTGAPI.addRTGBiomes(new RealisticBiomeChinaChuandong());
+            LOGGER.info("[RTGP-ChinaTerrain] added RealisticBiome for {}", CHUANDONG.getRegistryName());
         }
     }
 }
